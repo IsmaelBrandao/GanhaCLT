@@ -1,0 +1,44 @@
+services:
+  app:
+    build:
+      context: .
+    container_name: ganhaclt_app
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: ${APP_PORT:-48917}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ganhaclt}:${POSTGRES_PASSWORD:-ganhaclt}@postgres:5432/${POSTGRES_DB:-ganhaclt}
+      JWT_SECRET: ${JWT_SECRET:-troque-esta-chave-localmente}
+    ports:
+      - "${APP_PORT:-48917}:${APP_PORT:-48917}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:${APP_PORT:-48917}/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 10
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: ganhaclt_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ganhaclt}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ganhaclt}
+      POSTGRES_DB: ${POSTGRES_DB:-ganhaclt}
+    ports:
+      - "${POSTGRES_PORT:-45432}:5432"
+    volumes:
+      - ganhaclt_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      start_period: 180s
+      retries: 30
+
+volumes:
+  ganhaclt_postgres:
