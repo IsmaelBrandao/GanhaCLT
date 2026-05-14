@@ -1,8 +1,10 @@
-FROM node:20-alpine AS deps
+FROM node:20-alpine AS base
 
 WORKDIR /app
 
-RUN npm install -g pnpm@10.32.1
+RUN corepack enable && corepack prepare pnpm@10.32.1 --activate
+
+FROM base AS deps
 
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
@@ -12,14 +14,12 @@ FROM deps AS build
 COPY . .
 RUN pnpm build
 
-FROM node:20-alpine AS runtime
+FROM base AS runtime
 
 WORKDIR /app
 
 ENV NODE_ENV=production
 ENV PORT=48917
-
-RUN npm install -g pnpm@10.32.1
 
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --prod --frozen-lockfile

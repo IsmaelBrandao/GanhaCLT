@@ -1,14 +1,17 @@
+name: ganhaclt
+
 services:
   app:
     build:
       context: .
     container_name: ganhaclt_app
     restart: unless-stopped
+    init: true
     environment:
       NODE_ENV: production
       PORT: ${APP_PORT:-48917}
       DATABASE_URL: postgresql://${POSTGRES_USER:-ganhaclt}:${POSTGRES_PASSWORD:-ganhaclt}@postgres:5432/${POSTGRES_DB:-ganhaclt}
-      JWT_SECRET: ${JWT_SECRET:-troque-esta-chave-localmente}
+      JWT_SECRET: ${JWT_SECRET:-ganhaclt-local-dev-secret-change-in-production}
     ports:
       - "${APP_PORT:-48917}:${APP_PORT:-48917}"
     depends_on:
@@ -25,6 +28,7 @@ services:
     image: postgres:16-alpine
     container_name: ganhaclt_postgres
     restart: unless-stopped
+    init: true
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-ganhaclt}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ganhaclt}
